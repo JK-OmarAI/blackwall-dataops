@@ -1,0 +1,93 @@
+{
+  "compatibilityLevel": 1601,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "Ledger",
+        "columns": [
+          {
+            "name": "OrderID",
+            "dataType": "string",
+            "sourceColumn": "OrderID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Month",
+            "dataType": "string",
+            "sourceColumn": "Month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Region",
+            "dataType": "string",
+            "sourceColumn": "Region",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Channel",
+            "dataType": "string",
+            "sourceColumn": "Channel",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SalesUSD",
+            "dataType": "decimal",
+            "sourceColumn": "SalesUSD",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CostUSD",
+            "dataType": "decimal",
+            "sourceColumn": "CostUSD",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Sales",
+            "expression": "SUM(Ledger[SalesUSD])",
+            "formatString": "\"$\"#,0.00;(\"$\"#,0.00);\"$\"0.00"
+          },
+          {
+            "name": "Cost",
+            "expression": "SUM(Ledger[CostUSD])",
+            "formatString": "\"$\"#,0.00;(\"$\"#,0.00);\"$\"0.00"
+          },
+          {
+            "name": "Gross profit",
+            "expression": "[Sales] - [Cost]",
+            "formatString": "\"$\"#,0.00;(\"$\"#,0.00);\"$\"0.00"
+          },
+          {
+            "name": "Margin",
+            "expression": "DIVIDE([Gross profit], [Sales])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Orders",
+            "expression": "DISTINCTCOUNT(Ledger[OrderID])",
+            "formatString": "#,0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Ledger",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Rows = Json.Document(Binary.FromText(\"W1siU08tMzEwMCIsICIyMDI2LTAxIiwgIk5vcnRoIiwgIkRpcmVjdCIsIDE4NSwgMTAzLjZdLCBbIlNPLTMxMDEiLCAiMjAyNi0wMSIsICJXZXN0IiwgIlJldGFpbCIsIDMxMiwgMTg4Ljc2XSwgWyJTTy0zMTAyIiwgIjIwMjYtMDEiLCAiU291dGgiLCAiV2ViIiwgNDM5LCAyODUuMzVdLCBbIlNPLTMxMDMiLCAiMjAyNi0wMSIsICJFYXN0IiwgIkRpcmVjdCIsIDU2NiwgMzkzLjM3XSwgWyJTTy0zMTA0IiwgIjIwMjYtMDEiLCAiTm9ydGgiLCAiUmV0YWlsIiwgNjkzLCAzODguMDhdLCBbIlNPLTMxMDUiLCAiMjAyNi0wMSIsICJXZXN0IiwgIldlYiIsIDgyMCwgNDk2LjFdLCBbIlNPLTMxMDYiLCAiMjAyNi0wMSIsICJTb3V0aCIsICJEaXJlY3QiLCAyNjcsIDE3My41NV0sIFsiU08tMzEwNyIsICIyMDI2LTAxIiwgIkVhc3QiLCAiUmV0YWlsIiwgMzk0LCAyNzMuODNdLCBbIlNPLTMxMDgiLCAiMjAyNi0wMSIsICJOb3J0aCIsICJXZWIiLCA1MjEsIDI5MS43Nl0sIFsiU08tMzEwOSIsICIyMDI2LTAxIiwgIldlc3QiLCAiRGlyZWN0IiwgNjQ4LCAzOTIuMDRdLCBbIlNPLTMxMTAiLCAiMjAyNi0wMSIsICJTb3V0aCIsICJSZXRhaWwiLCA3NzUsIDUwMy43NV0sIFsiU08tMzExMSIsICIyMDI2LTAxIiwgIkVhc3QiLCAiV2ViIiwgMjIyLCAxNTQuMjldLCBbIlNPLTMxMTIiLCAiMjAyNi0wMiIsICJOb3J0aCIsICJEaXJlY3QiLCAzODYsIDIxNi4xNl0sIFsiU08tMzExMyIsICIyMDI2LTAyIiwgIldlc3QiLCAiUmV0YWlsIiwgNTEzLCAzMTAuMzddLCBbIlNPLTMxMTQiLCAiMjAyNi0wMiIsICJTb3V0aCIsICJXZWIiLCA2NDAsIDQxNl0sIFsiU08tMzExNSIsICIyMDI2LTAyIiwgIkVhc3QiLCAiRGlyZWN0IiwgNzY3LCA1MzMuMDddLCBbIlNPLTMxMTYiLCAiMjAyNi0wMiIsICJOb3J0aCIsICJSZXRhaWwiLCA4OTQsIDUwMC42NF0sIFsiU08tMzExNyIsICIyMDI2LTAyIiwgIlVua25vd24iLCAiV2ViIiwgMzQxLCAyMDYuMzFdLCBbIlNPLTMxMTgiLCAiMjAyNi0wMiIsICJTb3V0aCIsICJEaXJlY3QiLCA0NjgsIDMwNC4yXSwgWyJTTy0zMTE5IiwgIjIwMjYtMDIiLCAiRWFzdCIsICJSZXRhaWwiLCA1OTUsIDQxMy41M10sIFsiU08tMzEyMCIsICIyMDI2LTAyIiwgIk5vcnRoIiwgIldlYiIsIDcyMiwgNDA0LjMyXSwgWyJTTy0zMTIxIiwgIjIwMjYtMDIiLCAiV2VzdCIsICJEaXJlY3QiLCA4NDksIDUxMy42NV0sIFsiU08tMzEyMiIsICIyMDI2LTAyIiwgIlNvdXRoIiwgIlJldGFpbCIsIDI5NiwgMTkyLjRdLCBbIlNPLTMxMjMiLCAiMjAyNi0wMiIsICJFYXN0IiwgIldlYiIsIDQyMywgMjkzLjk5XSwgWyJTTy0zMTI0IiwgIjIwMjYtMDMiLCAiTm9ydGgiLCAiRGlyZWN0IiwgNTg3LCAzMjguNzJdLCBbIlNPLTMxMjUiLCAiMjAyNi0wMyIsICJXZXN0IiwgIlJldGFpbCIsIDcxNCwgNDMxLjk3XSwgWyJTTy0zMTI2IiwgIjIwMjYtMDMiLCAiU291dGgiLCAiV2ViIiwgODQxLCA1NDYuNjVdLCBbIlNPLTMxMjciLCAiMjAyNi0wMyIsICJFYXN0IiwgIkRpcmVjdCIsIDI4OCwgMjAwLjE2XSwgWyJTTy0zMTI4IiwgIjIwMjYtMDMiLCAiTm9ydGgiLCAiUmV0YWlsIiwgNDE1LCAyMzIuNF0sIFsiU08tMzEyOSIsICIyMDI2LTAzIiwgIldlc3QiLCAiV2ViIiwgNTQyLCAzMjcuOTFdLCBbIlNPLTMxMzAiLCAiMjAyNi0wMyIsICJTb3V0aCIsICJEaXJlY3QiLCA2NjksIDQzNC44NV0sIFsiU08tMzEzMSIsICIyMDI2LTAzIiwgIkVhc3QiLCAiUmV0YWlsIiwgNzk2LCA1NTMuMjJdLCBbIlNPLTMxMzIiLCAiMjAyNi0wMyIsICJOb3J0aCIsICJXZWIiLCA5MjMsIDUxNi44OF0sIFsiU08tMzEzMyIsICIyMDI2LTAzIiwgIldlc3QiLCAiRGlyZWN0IiwgMzcwLCAyMjMuODVdLCBbIlNPLTMxMzQiLCAiMjAyNi0wMyIsICJTb3V0aCIsICJSZXRhaWwiLCA0OTcsIDMyMy4wNV0sIFsiU08tMzEzNSIsICIyMDI2LTAzIiwgIkVhc3QiLCAiV2ViIiwgNjI0LCA0MzMuNjhdLCBbIlNPLTMxMzYiLCAiMjAyNi0wNCIsICJOb3J0aCIsICJEaXJlY3QiLCA3ODgsIDQ0MS4yOF0sIFsiU08tMzEzNyIsICIyMDI2LTA0IiwgIldlc3QiLCAiUmV0YWlsIiwgOTE1LCA1NTMuNThdLCBbIlNPLTMxMzgiLCAiMjAyNi0wNCIsICJTb3V0aCIsICJXZWIiLCAzNjIsIDIzNS4zXSwgWyJTTy0zMTM5IiwgIjIwMjYtMDQiLCAiRWFzdCIsICJEaXJlY3QiLCA0ODksIDMzOS44Nl0sIFsiU08tMzE0MCIsICIyMDI2LTA0IiwgIk5vcnRoIiwgIlJldGFpbCIsIDYxNiwgMzQ0Ljk2XSwgWyJTTy0zMTQxIiwgIjIwMjYtMDQiLCAiV2VzdCIsICJXZWIiLCA3NDMsIDQ0OS41Ml0sIFsiU08tMzE0MiIsICIyMDI2LTA0IiwgIlNvdXRoIiwgIkRpcmVjdCIsIDg3MCwgNTY1LjVdLCBbIlNPLTMxNDMiLCAiMjAyNi0wNCIsICJFYXN0IiwgIlJldGFpbCIsIDMxNywgMjIwLjMyXSwgWyJTTy0zMTQ0IiwgIjIwMjYtMDQiLCAiTm9ydGgiLCAiV2ViIiwgNDQ0LCAyNDguNjRdLCBbIlNPLTMxNDUiLCAiMjAyNi0wNCIsICJXZXN0IiwgIkRpcmVjdCIsIDU3MSwgMzQ1LjQ2XSwgWyJTTy0zMTQ2IiwgIjIwMjYtMDQiLCAiU291dGgiLCAiUmV0YWlsIiwgNjk4LCA0NTMuN10sIFsiU08tMzE0NyIsICIyMDI2LTA0IiwgIkVhc3QiLCAiV2ViIiwgODI1LCA1NzMuMzhdLCBbIlNPLTMxNDgiLCAiMjAyNi0wNSIsICJOb3J0aCIsICJEaXJlY3QiLCA5ODksIDU1My44NF0sIFsiU08tMzE0OSIsICIyMDI2LTA1IiwgIldlc3QiLCAiUmV0YWlsIiwgNDM2LCAyNjMuNzhdLCBbIlNPLTMxNTAiLCAiMjAyNi0wNSIsICJTb3V0aCIsICJXZWIiLCA1NjMsIDM2NS45NV0sIFsiU08tMzE1MSIsICIyMDI2LTA1IiwgIkVhc3QiLCAiRGlyZWN0IiwgNjkwLCA0NzkuNTVdLCBbIlNPLTMxNTIiLCAiMjAyNi0wNSIsICJOb3J0aCIsICJSZXRhaWwiLCA4MTcsIDQ1Ny41Ml0sIFsiU08tMzE1MyIsICIyMDI2LTA1IiwgIldlc3QiLCAiV2ViIiwgOTQ0LCA1NzEuMTJdLCBbIlNPLTMxNTQiLCAiMjAyNi0wNSIsICJTb3V0aCIsICJEaXJlY3QiLCAzOTEsIDI1NC4xNV0sIFsiU08tMzE1NSIsICIyMDI2LTA1IiwgIkVhc3QiLCAiUmV0YWlsIiwgNTE4LCAzNjAuMDFdLCBbIlNPLTMxNTYiLCAiMjAyNi0wNSIsICJOb3J0aCIsICJXZWIiLCA2NDUsIDM2MS4yXSwgWyJTTy0zMTU3IiwgIjIwMjYtMDUiLCAiV2VzdCIsICJEaXJlY3QiLCA3NzIsIDQ2Ny4wNl0sIFsiU08tMzE1OCIsICIyMDI2LTA1IiwgIlNvdXRoIiwgIlJldGFpbCIsIDg5OSwgNTg0LjM1XSwgWyJTTy0zMTU5IiwgIjIwMjYtMDUiLCAiRWFzdCIsICJXZWIiLCAzNDYsIDI0MC40N10sIFsiU08tMzE2MCIsICIyMDI2LTA2IiwgIk5vcnRoIiwgIkRpcmVjdCIsIDUxMCwgMjg1LjZdLCBbIlNPLTMxNjEiLCAiMjAyNi0wNiIsICJXZXN0IiwgIlJldGFpbCIsIDYzNywgMzg1LjM5XSwgWyJTTy0zMTYyIiwgIjIwMjYtMDYiLCAiU291dGgiLCAiV2ViIiwgNzY0LCA0OTYuNl0sIFsiU08tMzE2MyIsICIyMDI2LTA2IiwgIkVhc3QiLCAiRGlyZWN0IiwgODkxLCA2MTkuMjVdLCBbIlNPLTMxNjQiLCAiMjAyNi0wNiIsICJOb3J0aCIsICJSZXRhaWwiLCAxMDE4LCA1NzAuMDhdLCBbIlNPLTMxNjUiLCAiMjAyNi0wNiIsICJXZXN0IiwgIldlYiIsIDQ2NSwgMjgxLjMzXSwgWyJTTy0zMTY2IiwgIjIwMjYtMDYiLCAiU291dGgiLCAiRGlyZWN0IiwgNTkyLCAzODQuOF0sIFsiU08tMzE2NyIsICIyMDI2LTA2IiwgIkVhc3QiLCAiUmV0YWlsIiwgNzE5LCA0OTkuNzFdLCBbIlNPLTMxNjgiLCAiMjAyNi0wNiIsICJOb3J0aCIsICJXZWIiLCA4NDYsIDQ3My43Nl0sIFsiU08tMzE2OSIsICIyMDI2LTA2IiwgIldlc3QiLCAiRGlyZWN0IiwgOTczLCA1ODguNjddLCBbIlNPLTMxNzAiLCAiMjAyNi0wNiIsICJTb3V0aCIsICJSZXRhaWwiLCA0MjAsIDI3M10sIFsiU08tMzE3MSIsICIyMDI2LTA2IiwgIkVhc3QiLCAiV2ViIiwgNTQ3LCAzODAuMTddXQ==\", BinaryEncoding.Base64)),",
+                "    Sales = Table.FromRows(Rows, type table [OrderID=text, Month=text, Region=text, Channel=text, SalesUSD=Currency.Type, CostUSD=Currency.Type])",
+                "in Sales"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

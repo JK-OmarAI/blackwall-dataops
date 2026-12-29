@@ -16,3 +16,9 @@ exports/
 inbox/
 !examples/stores.xlsx
 !docs/native-demo.xlsx
+
+.pbi/
+*.pbix
+!powerbi/BLACKWALL-DataOps.pbix
+*.pbix.lock
+*.abf

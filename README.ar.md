@@ -74,4 +74,8 @@ python -m pip install -r requirements-native.txt
 python scripts/native_excel.py sales-1.xlsx sales-native.xlsx
 ```
 
-اختُبر التحديث داخل Excel. لم يتوفر Power BI Desktop ولم يُنشأ ملف PBIX. التطبيق عرض محلي بمفتاح واحد. لا تعرض المنافذ للإنترنت أو تستخدم بيانات عملاء. [أدلة الفحص والقيود](docs/verification.md).
+اختُبر التحديث داخل Excel. نزّل [لوحة Power BI](powerbi/BLACKWALL-DataOps.pbix) وافتحها في Power BI Desktop على ويندوز. اختر عمود يناير للتأكد من ظهور ١٢ طلبًا بإجمالي ٥٬٨٤٢ دولارًا. ألغِ التحديد للعودة إلى ٧٢ طلبًا.
+
+للتعديل نزّل المستودع بالكامل وافتح [مشروع PBIP](powerbi/DataOps.pbip) ثم اختر Refresh now. يقرأ التقرير نسخة مضمّنة من بيانات Ledger الاصطناعية، ولا يتصل تلقائيًا بالملف أو بالتطبيق. لتجديد النسخة أغلق المشروع وشغّل `python scripts/build_powerbi.py` ثم افتح PBIP وحدّث البيانات واحفظ PBIX جديدًا. لا تنشر أي نموذج يتضمن بيانات خاصة.
+
+ التطبيق عرض محلي بمفتاح واحد. لا تعرض المنافذ للإنترنت أو تستخدم بيانات عملاء. [أدلة الفحص والقيود](docs/verification.md).

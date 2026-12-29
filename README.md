@@ -93,4 +93,10 @@ python scripts/native_excel.py sales-1.xlsx sales-native.xlsx
 
 Use a new destination. The script creates a region pivot with a channel filter and an internal `Excel.CurrentWorkbook` query grouped by channel. It refreshes and compares results, changes the first amount by 10 USD in its private working copy, restores the value and reopens the saved file. Refresh All re-reads the embedded ledger. To change the input files, regenerate the workbook. Avoid redistributing local Excel metadata.
 
-**Power BI Desktop was unavailable.** No PBIX or tested Power BI integration is claimed. [Security, API and verification](docs/verification.md) · [OFL fonts](web/fonts). BLACKWALL v1.1.0 · JK.
+## Power BI Desktop
+
+[Open the saved report](powerbi/BLACKWALL-DataOps.pbix) in Power BI Desktop for Windows. Download the file first. Sales, profit, margin and order count respond to month, channel and region selections. Click January and check for 12 orders and $5,842 in sales. Clear the selection to restore 72 orders.
+
+To edit the [source project](powerbi/DataOps.pbip), clone the complete repository, open the PBIP file and choose **Refresh now**. [Build script](scripts/build_powerbi.py) reads only the bundled synthetic Ledger. Run `python scripts/build_powerbi.py` with Desktop closed, reopen the PBIP, refresh and save a new PBIX separately. The import contains a portable embedded copy. No workbook path, account, gateway or paid service is needed for local use. Refresh reloads the embedded snapshot. It does not watch Excel or the web application.
+
+ [Security, API and verification](docs/verification.md) · [OFL fonts](web/fonts). BLACKWALL v1.1.0 · JK.

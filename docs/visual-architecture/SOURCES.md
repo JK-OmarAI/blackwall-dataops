@@ -6,3 +6,5 @@
 2. [Clean](../../pipeline.py) checks headers, type, dates, precision and row identity. Inconsistent order IDs are excluded together. A malformed batch aborts.
 3. [Refresh and reconcile](../../store.py) compare SQL counts and cents against Python, then commit rows and the [Excel report](../../workbook.py) together. Identical current manifests reuse the report.
 4. [Dashboard](../../web/app.js) filters SQL aggregates. [The optional Windows script](../../scripts/native_excel.py) adds and refreshes real Power Query and PivotTable objects in a separate local workbook.
+
+5. Optional offline analysis follows the Excel export. [Build](../../scripts/build_powerbi.py) validates Ledger before writing the import partition. [Desktop](../../powerbi/DataOps.pbip) refreshes this synthetic snapshot. The local [saved report](../../powerbi/BLACKWALL-DataOps.pbix) includes its own data.
