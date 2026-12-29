@@ -1,0 +1,192 @@
+{
+  "title": "BLACKWALL DataOps",
+  "visibility": "Public",
+  "context": "SYNTHETIC DEMO",
+  "summary": "An entire batch becomes visible only after validation, independent checks and workbook generation.",
+  "references": {
+    "1": "guard.py",
+    "2": "pipeline.py",
+    "3": "store.py",
+    "4": "workbook.py",
+    "5": "schedule_reports.py",
+    "6": "scripts/native_excel.py"
+  },
+  "flow": [
+    {
+      "icon": "grid",
+      "label": "Import",
+      "detail": "CSV and XLSX",
+      "sources": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "icon": "sliders",
+      "label": "Clean rows",
+      "detail": "Dates and cents",
+      "sources": [
+        "2"
+      ]
+    },
+    {
+      "icon": "db",
+      "label": "Reconcile",
+      "detail": "SQL vs Python",
+      "sources": [
+        "3"
+      ]
+    },
+    {
+      "icon": "chart",
+      "label": "Publish",
+      "detail": "Excel and KPIs",
+      "sources": [
+        "3",
+        "4"
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "icon": "lock",
+      "label": "Reject",
+      "detail": "Keep prior run",
+      "sources": [
+        "1",
+        "2"
+      ],
+      "condition": "File error",
+      "parent": 0
+    },
+    {
+      "icon": "alert",
+      "label": "Exclude",
+      "detail": "Log both rows",
+      "sources": [
+        "2"
+      ],
+      "condition": "Conflicting IDs",
+      "parent": 1
+    },
+    {
+      "icon": "shield",
+      "label": "Roll back",
+      "detail": "Keep prior report",
+      "sources": [
+        "3"
+      ],
+      "condition": "Mismatch",
+      "parent": 2
+    },
+    {
+      "icon": "flow",
+      "label": "Replay",
+      "detail": "Reuse report",
+      "sources": [
+        "3"
+      ],
+      "condition": "Same batch",
+      "parent": 3
+    }
+  ],
+  "routes": [],
+  "architecture": [
+    {
+      "name": "Snapshot pipeline",
+      "nodes": [
+        {
+          "icon": "grid",
+          "label": "Input batch",
+          "detail": "Browser or schedule",
+          "sources": [
+            "1",
+            "5"
+          ]
+        },
+        {
+          "icon": "code",
+          "label": "Python",
+          "detail": "Validate records",
+          "sources": [
+            "2"
+          ]
+        },
+        {
+          "icon": "db",
+          "label": "SQLite",
+          "detail": "Atomic snapshots",
+          "sources": [
+            "3"
+          ]
+        }
+      ],
+      "note": "A sealed list of file hashes protects the scheduled import from incomplete deliveries."
+    },
+    {
+      "name": "Report delivery",
+      "nodes": [
+        {
+          "icon": "calc",
+          "label": "SQL totals",
+          "detail": "Filtered metrics",
+          "sources": [
+            "3"
+          ]
+        },
+        {
+          "icon": "chart",
+          "label": "Excel",
+          "detail": "Ledger and checks",
+          "sources": [
+            "4"
+          ]
+        },
+        {
+          "icon": "sliders",
+          "label": "Native Excel",
+          "detail": "Optional pivot and query",
+          "sources": [
+            "6"
+          ]
+        }
+      ],
+      "note": "Filters affect the dashboard. Exports include the full batch."
+    }
+  ],
+  "social": {
+    "icon": "chart",
+    "title": [
+      "Can you trust",
+      "the total?"
+    ],
+    "items": [
+      {
+        "icon": "grid",
+        "label": "Combine files",
+        "detail": "CSV and Excel feeds.",
+        "sources": [
+          "2"
+        ]
+      },
+      {
+        "icon": "alert",
+        "label": "Isolate exceptions",
+        "detail": "Track rejected rows.",
+        "sources": [
+          "2",
+          "3"
+        ]
+      },
+      {
+        "icon": "calc",
+        "label": "Verify the totals",
+        "detail": "Reconcile before export.",
+        "sources": [
+          "3",
+          "4"
+        ]
+      }
+    ]
+  }
+}

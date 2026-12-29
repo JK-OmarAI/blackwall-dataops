@@ -1,0 +1,8 @@
+# Implementation trace
+
+[diagram.json](diagram.json) defines the dark workflow, architecture and social view. The mobile arrangement reads the same nodes vertically. Editable SVG and high-resolution PNG are included. Numeric references resolve from the repository root.
+
+1. [Boundary](../../guard.py) authenticates browser access. [Ingest](../../main.py) bounds a batch. [The separate polling job](../../schedule_reports.py) instead verifies a sealed local manifest under filesystem access controls.
+2. [Clean](../../pipeline.py) checks headers, type, dates, precision and row identity. Inconsistent order IDs are excluded together. A malformed batch aborts.
+3. [Refresh and reconcile](../../store.py) compare SQL counts and cents against Python, then commit rows and the [Excel report](../../workbook.py) together. Identical current manifests reuse the report.
+4. [Dashboard](../../web/app.js) filters SQL aggregates. [The optional Windows script](../../scripts/native_excel.py) adds and refreshes real Power Query and PivotTable objects in a separate local workbook.

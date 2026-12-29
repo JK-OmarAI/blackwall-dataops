@@ -1,0 +1,10 @@
+*
+!main.py
+!guard.py
+!requirements.txt
+!web/
+!web/**
+!pipeline.py
+!workbook.py
+!store.py
+!schedule_reports.py

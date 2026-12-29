@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataOps · BLACKWALL</title>
+<link rel="stylesheet" href="/web/style.css"><script src="/web/app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><path fill="#f05661" d="M2 5h8v22H2zM13 5h17l-5 10H13zm0 13h12l5 9H13z"/></svg> BLACKWALL</div><span class="product">DataOps</span><span class="local">Local ETL</span><button hidden id="lock">Lock</button></div></header>
+<main class="wrap">
+<form id="login" class="card"><small>BLACKWALL &nbsp; / &nbsp; DATAOPS</small><h1>Review your sales ledger</h1><p>Check exceptions and publish reconciled workbooks.</p>
+    <label>Workspace key<input type="password" id="key" required autocomplete="off"></label><button class="primary">Unlock workspace</button></form>
+    <section id="desk" hidden><div class="bar"><div><small>SALES OPERATIONS &nbsp; / &nbsp; REPORTS</small><h1>Sales performance</h1></div>
+<div class="actions"><button id="download" disabled>↓ Excel report</button><button id="upload" class="primary">＋ Import batch</button><input hidden id="file" type="file" accept=".xlsx,.csv" multiple></div></div>
+<div class="card empty" id="empty"><h2>Start a reporting period</h2><p>Select CSV and Excel files together. Each batch creates a complete snapshot. The examples folder contains two synthetic feeds.</p></div>
+<div hidden id="dashboard">
+<div id="filters"><select id="region" aria-label="Region"></select><select id="channel" aria-label="Channel"></select><select id="month" aria-label="Month"></select><button class="plain" id="reset">Reset filters</button><select id="run" aria-label="Report version"></select><button id="reload">↻ Refresh</button></div>
+<section class="kpis" id="kpis"></section>
+<div class="graphs"><section class="card"><div class="title"><h2>Monthly trend</h2><div class="actions"><span class="legend">Sales</span><span class="legend profit">Profit</span></div></div><div id="plot"></div></section>
+<section class="card"><div class="title"><h2>Sales by region</h2><span class="tag">USD</span></div><div class="pad" id="regions"></div></section></div>
+<section class="card"><div class="title"><h2>Batch quality</h2><button class="plain" id="details">Inspect exclusions ↗</button></div><div class="stats" id="checks"></div></section>
+<footer><span id="time"></span><span>Filters affect this view. Excel contains the full batch.</span></footer></div>
+</section><div id="toast" hidden role="status"></div>
+    <dialog id="modal"><div class="bar"><h2 id="mt"></h2><button id="close">Close</button></div><div id="body"></div></dialog></main></body></html>

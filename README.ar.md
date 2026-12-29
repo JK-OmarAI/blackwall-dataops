@@ -1,0 +1,77 @@
+# BLACKWALL DataOps
+
+[English](README.md) · [فيديو فعلي](docs/demo.mp4) · [الصور](docs/gallery.md) · [نتائج الاختبار](docs/verification.md) · [CI](https://github.com/JK-OmarAI/blackwall-dataops/actions)
+
+لوحة محلية لتجميع مبيعات الشركات من CSV وExcel، وتوحيد تنسيقاتها، وفحص الأخطاء والتكرارات، وإنشاء تقارير قابلة للتحديث. كل دفعة تمثل فترة كاملة ولها سجل مستقل. البيانات اصطناعية بالدولار الأمريكي.
+
+[تنزيل عينة Excel حقيقية تحتوي على Power Query وجدول محوري](docs/native-demo.xlsx)
+
+<picture>
+  <source media="(max-width: 950px)" srcset="docs/mobile.png">
+  <img src="docs/desk.png" alt="DataOps · واجهة العرض الفعلية">
+</picture>
+
+## التشغيل
+
+يتطلب التشغيل Python 3.11 وDocker Compose v2. نفّذ إعداد المفتاح مرة واحدة من جذر المشروع.
+
+```sh
+python scripts/setup.py
+docker compose up -d --build --wait
+```
+
+افتح [لوحة التقارير](http://127.0.0.1:8200) واستخدم `OPS_KEY` من ملف `.env` المحلي. ارفع ملفي [الأمثلة](examples) معًا. فلتر حسب المنطقة والقناة والشهر، وافتح قائمة الصفوف المستبعدة. التصدير يشمل الدفعة كلها. استخدم مرشحات جدول Sales داخل Excel لتحديث الأرقام المرئية في Overview.
+
+المدخلات المطلوبة هي رقم طلب فريد وتاريخ ومنطقة وقناة ومبيعات وتكلفة. يدعم التاريخ بصيغة السنة أولًا أو اليوم/الشهر/السنة. تُوحَّد الفواصل العشرية ويُستخدم السنت في الجمع. القيمة الناقصة في المنطقة أو القناة تصبح Unknown. يستبعد النظام المبلغ المفقود أو التاريخ الخاطئ، ويحسب النسخ المتطابقة مرة واحدة ويستبعد جميع الصفوف المتضاربة لنفس الطلب. راجع [تفاصيل الصيغ والحدود](README.md).
+
+الربح الإجمالي هو المبيعات ناقص التكلفة، والهامش هو الربح مقسومًا على المبيعات. عند انعدام المبيعات لا يُحسب الهامش. نتيجة المثال ٧٢ طلبًا مقبولًا ومبيعات ٤٤٬٠٣٢ دولارًا وربح ١٦٬٥٦٠٫٦٨ دولارًا.
+
+## تدفق العمل
+
+<picture>
+  <source media="(max-width: 950px)" srcset="docs/visual-architecture/workflow-mobile.png">
+  <img src="docs/visual-architecture/workflow-dark.png" alt="مراحل العمل ومسارات الخطأ">
+</picture>
+
+[Diagram JSON](docs/visual-architecture/diagram.json) · [Source trace](docs/visual-architecture/SOURCES.md) · [Workflow SVG](docs/visual-architecture/workflow-dark.svg)
+
+## معمارية النظام
+
+<picture>
+  <source media="(max-width: 950px)" srcset="docs/visual-architecture/architecture-mobile.png">
+  <img src="docs/visual-architecture/architecture.png" alt="معمارية النظام">
+</picture>
+
+[Architecture SVG](docs/visual-architecture/architecture.svg) · [Mobile layouts and portfolio](docs/gallery.md)
+
+## الاختبارات والتحديث الدوري
+
+داخل بيئة Python 3.11 منفصلة شغّل التالي.
+
+```sh
+python -m pip install --only-binary=:all: -r requirements-test.txt
+python -m pip check
+ruff check .
+ruff format --check .
+node --check web/app.js
+python -m pytest -q
+```
+
+ضع دفعة كاملة داخل مجلد `inbox`، ثم ثبّت قائمة بصمات الملفات وشغّل التحديث. نفذ الأمر الأول مجددًا بعد كل تغيير متعمّد على الدفعة.
+
+```sh
+python schedule_reports.py seal
+python schedule_reports.py once
+python schedule_reports.py watch --seconds 86400
+```
+
+يبدأ التحديث فورًا ثم ينتظر بين الدورات. يوجد آخر تقرير داخل `exports/latest.xlsx`. أوقف المهمة بـCtrl+C. لا يتم تعديل جدولة الجهاز. لمشاركة السجل بين المهمة والواجهة شغّلهما محليًا بمجلد `DATA_DIR` واحد. تخزين Docker منفصل افتراضيًا.
+
+ملف التصدير الأساسي يعمل دون Excel مثبت. لإنشاء نسخة محلية بجدول محوري وPower Query على Windows مع Excel مثبت، استخدم ملفًا صادرًا من التطبيق فقط واسمًا جديدًا للناتج.
+
+```powershell
+python -m pip install -r requirements-native.txt
+python scripts/native_excel.py sales-1.xlsx sales-native.xlsx
+```
+
+اختُبر التحديث داخل Excel. لم يتوفر Power BI Desktop ولم يُنشأ ملف PBIX. التطبيق عرض محلي بمفتاح واحد. لا تعرض المنافذ للإنترنت أو تستخدم بيانات عملاء. [أدلة الفحص والقيود](docs/verification.md).
