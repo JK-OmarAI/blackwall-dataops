@@ -95,7 +95,7 @@ Use a new destination. The script creates a region pivot with a channel filter a
 
 ## Automatic local reporting
 
-[Live project](powerbi/live/DataOps-Live.pbip) · [Setup and acceptance](docs/live.md). The free desktop path queries PostgreSQL. A separate relay publishes the latest committed DataOps run from SQLite without going through an Excel export. Keep the relay running and the live report page active. A 15-second page refresh was verified in Power BI Desktop with a synthetic increase of $1,000 and its reversal across 72 orders.
+[Windows sign-in](docs/windows.md) · [Live project](powerbi/live/DataOps-Live.pbip) · [Setup and acceptance](docs/live.md). The free desktop path queries PostgreSQL. A separate relay publishes the latest committed DataOps run from SQLite without going through an Excel export. Keep the relay running and the live report page active. A 15-second page refresh was verified in Power BI Desktop with a synthetic increase of $1,000 and its reversal across 72 orders.
 
 ## Power BI Desktop snapshot
 
