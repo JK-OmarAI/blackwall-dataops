@@ -15,7 +15,32 @@ jobs:
           python-version: '3.11'
       - run: 'python -m pip install --only-binary=:all: -r requirements-test.txt'
       - run: python -m pip check && node --check web/app.js && ruff check . && ruff format --check .
-      - run: python -m pytest -q
+      - name: Test PostgreSQL publication on a private disposable database
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PGDATABASE=dataops_relay_test PGHOST=127.0.0.1 PGPORT=58216
+          export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          docker run --detach --name dataops-test --publish 127.0.0.1:58216:5432 --env POSTGRES_PASSWORD --env POSTGRES_DB="$PGDATABASE" postgres:17
+          trap 'docker rm -f -v dataops-test >/dev/null' EXIT
+          for i in {1..30}; do
+            if docker exec dataops-test pg_isready -h 127.0.0.1 -U postgres; then break; fi
+            sleep 1
+          done
+          export PGUSER=ops_writer PGPASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$PGPASSWORD"
+          python - <<'PY'
+          import os, pathlib, psycopg
+          from psycopg import sql
+          with psycopg.connect(user="postgres", password=os.environ["POSTGRES_PASSWORD"], autocommit=True) as db:
+              db.execute("CREATE ROLE ops_reader")
+              db.execute(sql.SQL("CREATE ROLE ops_writer LOGIN PASSWORD {}").format(sql.Literal(os.environ["PGPASSWORD"])))
+              db.execute(pathlib.Path("scripts/reporting.sql").read_text())
+              assert db.execute("SELECT has_table_privilege('ops_reader','reporting.ledger','SELECT'),has_table_privilege('ops_reader','reporting.ledger','UPDATE')").fetchone()==(True,False)
+          PY
+          unset POSTGRES_PASSWORD
+          python -m pytest -q
   container:
     runs-on: ubuntu-latest
     timeout-minutes: 15

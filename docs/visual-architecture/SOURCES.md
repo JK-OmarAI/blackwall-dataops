@@ -8,3 +8,5 @@
 4. [Dashboard](../../web/app.js) filters SQL aggregates. [The optional Windows script](../../scripts/native_excel.py) adds and refreshes real Power Query and PivotTable objects in a separate local workbook.
 
 5. Optional offline analysis follows the Excel export. [Build](../../scripts/build_powerbi.py) validates Ledger before writing the import partition. [Desktop](../../powerbi/DataOps.pbip) refreshes this synthetic snapshot. The local [saved report](../../powerbi/BLACKWALL-DataOps.pbix) includes its own data.
+
+6. [Live relay](../../live.py) reads committed rows after stage 3 and writes [PostgreSQL](../../scripts/reporting.sql) in a separate transaction. Reconciliation failure rolls back. [DirectQuery](../../powerbi/live/DataOps.SemanticModel/model.bim) reads only the ledger. The PBIX snapshot remains independent.

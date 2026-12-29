@@ -1,0 +1,28 @@
+# Local DirectQuery report
+
+The local ETL owns SQLite and all validation. [live.py](../live.py) copies six fields from its latest successful run to an isolated PostgreSQL reporting table. Power BI queries that table directly. This is a current snapshot without historical playback. The existing PBIX stays portable.
+
+## Setup on the same machine
+
+1. Use a separate PostgreSQL 17 database named `dataops` listening only on `127.0.0.1:58216`. Create two non-admin login roles, `ops_writer` and `ops_reader`, with separate credentials and SCRAM authentication. Keep credentials out of this repository. Use an owner account to apply [reporting.sql](../scripts/reporting.sql). Do not grant schema ownership or membership in other roles to the reader.
+2. Start from an initialized DataOps store with a successful import. Use `python -m pip install --only-binary=:all: -r requirements-live.txt`. Run the relay on the host with `DATA_DIR` pointing at the same data directory as **one** ingest process. Set `PGHOST=127.0.0.1`, `PGPORT=58216`, `PGDATABASE=dataops`, `PGUSER=ops_writer` and use a private PostgreSQL password file. Do not put credentials in command arguments or the model.
+3. Run `python live.py once` and then `python live.py watch --seconds 15`. The second command retries transient failures and runs until stopped. Feed new data through the application or through the existing sealed-batch schedule. Editing an unsealed file cannot update the report.
+4. Open [DataOps-Live.pbip](../powerbi/live/DataOps-Live.pbip) with both sibling directories in place. In Desktop choose **Database** authentication at database scope and supply **ops_reader**. Do not enter writer or admin credentials. Check that page refresh is enabled at 15 seconds on the active page. For a remote environment configure a secured connection and review permissions separately. No cloud deployment or unattended Windows task is included.
+
+## Verification and limits
+
+The relay holds a transaction lock, compares the last published run ID and digest, and reconciles cents and counts before committing. Readers see the last committed data during a failed publication. A failed connection can leave stale figures. Monitor the relay and check `reporting.publication` using an authorized operator account. An inconsistent database history stops publication. Use a separate database for a restored or replaced store.
+
+On an isolated demo change the Retail order SO-3101 from 312 to 1,312 in a copy of the CSV, then import the entire batch. Confirm 72 orders and USD 45,032. Restore the original batch and confirm USD 44,032. In both cases wait for the report without clicking Refresh. Avoid changing SO-3100 in just one file because it also appears in the workbook.
+
+The local PostgreSQL test reproduced both totals and a replay. It checked read-only access, rollback, retry and concurrent publishers. On 2026-12-29 the DirectQuery page in Power BI Desktop for Windows showed all three states below with no manual refresh. The test used a 3-second relay, a 15-second automatic page refresh and synthetic orders. The reporting table kept total cost at USD 27,471.32. Replaying the restored batch reused run 7.
+
+| Observed state | Sales (USD) | Gross profit (USD) | Margin | Orders |
+| --- | ---: | ---: | ---: | ---: |
+| Initial | 44,032.00 | 16,560.68 | 37.61% | 72 |
+| SO-3101 increased by USD 1,000 | 45,032.00 | 17,560.68 | 39.00% | 72 |
+| Original batch restored | 44,032.00 | 16,560.68 | 37.61% | 72 |
+
+The desktop report should remain open on the active page. The interval is a requested frequency. Delivery time varies. Stop the relay and open the original PBIX for offline use.
+
+For an integration test, provision a **fresh empty** database named `dataops_relay_test` with the same schema and roles. Set PGDATABASE accordingly and run `python -m pytest -q` with the test requirements. The live test skips without this specific test database. CI provisions a disposable database.

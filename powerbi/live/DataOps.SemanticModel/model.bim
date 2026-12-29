@@ -1,0 +1,93 @@
+{
+  "compatibilityLevel": 1601,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "Ledger",
+        "columns": [
+          {
+            "name": "OrderID",
+            "dataType": "string",
+            "sourceColumn": "OrderID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Month",
+            "dataType": "string",
+            "sourceColumn": "Month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Region",
+            "dataType": "string",
+            "sourceColumn": "Region",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Channel",
+            "dataType": "string",
+            "sourceColumn": "Channel",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SalesUSD",
+            "dataType": "decimal",
+            "sourceColumn": "SalesUSD",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CostUSD",
+            "dataType": "decimal",
+            "sourceColumn": "CostUSD",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Sales",
+            "expression": "SUM(Ledger[SalesUSD])",
+            "formatString": "\"$\"#,0.00;(\"$\"#,0.00);\"$\"0.00"
+          },
+          {
+            "name": "Cost",
+            "expression": "SUM(Ledger[CostUSD])",
+            "formatString": "\"$\"#,0.00;(\"$\"#,0.00);\"$\"0.00"
+          },
+          {
+            "name": "Gross profit",
+            "expression": "[Sales] - [Cost]",
+            "formatString": "\"$\"#,0.00;(\"$\"#,0.00);\"$\"0.00"
+          },
+          {
+            "name": "Margin",
+            "expression": "DIVIDE([Gross profit], [Sales])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Orders",
+            "expression": "DISTINCTCOUNT(Ledger[OrderID])",
+            "formatString": "#,0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Ledger",
+            "mode": "directQuery",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Database = PostgreSQL.Database(\"127.0.0.1:58216\", \"dataops\", [CreateNavigationProperties=false]),",
+                "    Ledger = Database{[Schema=\"reporting\", Item=\"ledger\"]}[Data]",
+                "in Ledger"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

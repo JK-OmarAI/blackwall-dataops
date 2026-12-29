@@ -93,7 +93,11 @@ python scripts/native_excel.py sales-1.xlsx sales-native.xlsx
 
 Use a new destination. The script creates a region pivot with a channel filter and an internal `Excel.CurrentWorkbook` query grouped by channel. It refreshes and compares results, changes the first amount by 10 USD in its private working copy, restores the value and reopens the saved file. Refresh All re-reads the embedded ledger. To change the input files, regenerate the workbook. Avoid redistributing local Excel metadata.
 
-## Power BI Desktop
+## Automatic local reporting
+
+[Live project](powerbi/live/DataOps-Live.pbip) · [Setup and acceptance](docs/live.md). The free desktop path queries PostgreSQL. A separate relay publishes the latest committed DataOps run from SQLite without going through an Excel export. Keep the relay running and the live report page active. A 15-second page refresh was verified in Power BI Desktop with a synthetic increase of $1,000 and its reversal across 72 orders.
+
+## Power BI Desktop snapshot
 
 [Open the saved report](powerbi/BLACKWALL-DataOps.pbix) in Power BI Desktop for Windows. Download the file first. Sales, profit, margin and order count respond to month, channel and region selections. Click January and check for 12 orders and $5,842 in sales. Clear the selection to restore 72 orders.
 
