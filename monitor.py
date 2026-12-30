@@ -3,10 +3,13 @@
 import json
 import os
 import tempfile
+import threading
+import time
 from datetime import UTC, datetime
 
 import guard
 
+_receipt_lock = threading.Lock()
 HEALTHY = {"published", "unchanged"}
 STATES = HEALTHY | {"empty", "unavailable", "error"}
 
@@ -37,6 +40,12 @@ def _read():
 def record(state, *, run=0, now=None):
     if state not in STATES:
         raise ValueError("Invalid status")
+    # Keep the read / merge / replace together for concurrent publishers.
+    with _receipt_lock:
+        _write(state, run, now)
+
+
+def _write(state, run, now):
     directory = guard.data_dir()
     old = _read()
     stamp = (now or datetime.now(UTC)).isoformat()
@@ -58,7 +67,16 @@ def record(state, *, run=0, now=None):
             os.unlink(path)
             raise
     try:
-        os.replace(path, directory / "relay-health.json")
+        # A Windows reader in a separate process can briefly deny replacement.
+        # Retry just the atomic rename, never the committed database operation.
+        for delay in (0.01, 0.02, 0.04, 0.08, 0):
+            try:
+                os.replace(path, directory / "relay-health.json")
+                break
+            except PermissionError:
+                if not delay:
+                    raise
+                time.sleep(delay)
     except OSError:
         os.unlink(path)
         raise
