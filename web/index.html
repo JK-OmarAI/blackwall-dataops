@@ -12,6 +12,7 @@
     <label>Workspace key<input type="password" id="key" required autocomplete="off"></label><button class="primary">Unlock workspace</button></form>
     <section id="desk" hidden><div class="bar"><div><small>SALES OPERATIONS &nbsp; / &nbsp; REPORTS</small><h1>Sales performance</h1></div>
 <div class="actions"><button id="download" disabled>↓ Excel report</button><button id="upload" class="primary">＋ Import batch</button><input hidden id="file" type="file" accept=".xlsx,.csv" multiple></div></div>
+<aside id="relay" role="status" aria-live="polite" class="card" hidden></aside>
 <div class="card empty" id="empty"><h2>Start a reporting period</h2><p>Select CSV and Excel files together. Each batch creates a complete snapshot. The examples folder contains two synthetic feeds.</p></div>
 <div hidden id="dashboard">
 <div id="filters"><select id="region" aria-label="Region"></select><select id="channel" aria-label="Channel"></select><select id="month" aria-label="Month"></select><button class="plain" id="reset">Reset filters</button><select id="run" aria-label="Report version"></select><button id="reload">↻ Refresh</button></div>

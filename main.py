@@ -4,6 +4,7 @@ from fastapi import FastAPI, HTTPException, Response
 from pydantic import Field
 
 import guard
+import monitor
 import store
 
 
@@ -29,6 +30,12 @@ def ingest(body: Batch):
         return store.refresh([(x.name, x.decode()) for x in body.files], body.expected)
     except (OSError, ArithmeticError):
         raise HTTPException(503, "Could not reconcile or publish batch") from None
+
+
+@app.get("/api/relay")
+def relay():
+    with store.db() as db:
+        return monitor.status(store.latest(db))
 
 
 @app.get("/api/dashboard")

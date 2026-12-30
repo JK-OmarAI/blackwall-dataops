@@ -31,7 +31,7 @@ async function encoded(file){
 }
 el('login').onsubmit=e=>{e.preventDefault();run(async()=>{
  key=el('key').value;el('key').value='';
- await load();el('login').hidden=true;el('desk').hidden=el('lock').hidden=false;
+ await load();await health();setInterval(()=>{if(!document.hidden)health()},15000);el('login').hidden=true;el('desk').hidden=el('lock').hidden=false;
 })};
 el('lock').onclick=()=>location.reload();
 el('close').onclick=()=>el('modal').close();
@@ -43,6 +43,25 @@ el('file').onchange=()=>run(async()=>{
  try{await submit(files)}finally{el('upload').disabled=false;el('upload').textContent=label}
 });
 
+const relayStates={
+ published:'PostgreSQL · Published', unchanged:'PostgreSQL · Verified',
+ unavailable:'PostgreSQL unavailable · Report may be out of date',
+ stale:'Stale relay · Verify PostgreSQL before relying on figures',
+ pending:'New batch pending · Power BI may show older figures',
+ error:'Relay check failed · Check ledger and permissions',
+ empty:'Relay waiting for a first batch',unknown:'Relay not verified · Local reports only'
+};
+async function health(){
+ let info;
+ try{info=await api('relay')}catch{info={state:'unknown'}}
+ const panel=el('relay');
+ panel.hidden=false;
+ panel.classList.toggle('alert',!['published','unchanged'].includes(info.state));
+ const stamp=iso=>iso?new Date(iso).toLocaleString('en-GB'):'—';
+ const line='Last verified '+stamp(info.success)+' · Last published '+stamp(info.published);
+ const message=relayStates[info.state]||relayStates.unknown;
+ if(panel.textContent!==message+line)panel.replaceChildren(node('strong',message),node('span',line))
+}
 let current;
 const money=v=>(v/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
 const dims=['region','channel','month'];
@@ -50,7 +69,7 @@ const opt=(value,text)=>new Option(text,value);
 async function submit(files){
  if(files.length>8||files.reduce((sum,f)=>sum+f.size,0)>8388608)throw Error('Choose up to 8 files totalling 8 MiB');
  const res=await api('import',{expected:current.current||0,files:await Promise.all(files.map(encoded))});
- await load();note(res.replayed?'Batch already current':'Report ready · '+current.orders+' accepted orders')
+ await load();await health();note(res.replayed?'Batch already current':'Report ready · '+current.orders+' accepted orders')
 }
 function draw(rows){
  const plot=el('plot');plot.replaceChildren();
@@ -123,7 +142,7 @@ el('details').onclick=()=>{
   const n=node('div','','event');n.append(node('b',reason),node('p',file+' · Row '+line,'mono'));box.append(n)
  }
 };
-el('reload').onclick=()=>run(()=>load());
+el('reload').onclick=()=>run(async()=>{await load();await health()});
 el('reset').onclick=()=>run(()=>load(current.id));
 el('run').onchange=()=>run(()=>load(el('run').value));
 dims.forEach(id=>el(id).onchange=()=>run(()=>load(current.id,true)));

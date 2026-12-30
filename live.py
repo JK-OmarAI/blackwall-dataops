@@ -6,10 +6,33 @@ from decimal import Decimal
 
 import psycopg
 
+import monitor
 import store
 
 
 def publish():
+    try:
+        outcome, run = _publish()
+    except Exception as exc:
+        try:
+            monitor.record("unavailable" if isinstance(exc, psycopg.OperationalError) else "error")
+        except OSError:
+            pass
+        raise
+    # Write only after the reporting transaction has committed.
+    monitor.record(outcome, run=run)
+    return outcome
+
+
+def verify_ledger(db, rows):
+    actual = db.execute(
+        'SELECT "OrderID","Month","Region","Channel","SalesUSD"*100,"CostUSD"*100 FROM reporting.ledger LIMIT 10001'
+    ).fetchall()
+    if sorted(actual) != sorted(rows):
+        raise ArithmeticError("Reporting rows differ")
+
+
+def _publish():
     # Lock before reading the latest run. Competing workers cannot publish stale batches.
     with psycopg.connect(connect_timeout=5, application_name="DataOps relay") as db:
         db.execute("SET LOCAL statement_timeout = '20s'")
@@ -21,10 +44,8 @@ def publish():
         with store.db() as src:
             latest = src.execute("SELECT id,digest FROM runs ORDER BY id DESC LIMIT 1").fetchone()
             if not latest:
-                return "empty"
-            if prior == latest:
-                return "unchanged"
-            if prior and prior[0] >= latest[0]:
+                return "empty", 0
+            if prior and prior != latest and prior[0] >= latest[0]:
                 raise ValueError("Inconsistent history. Check the source and reporting database.")
             rows = src.execute(
                 """SELECT order_id,substr(day,1,7),region,channel,gross,cost
@@ -33,6 +54,9 @@ def publish():
             ).fetchall()
         if not rows or len(rows) > 10000:
             raise ValueError("Invalid snapshot")
+        if prior == latest:
+            verify_ledger(db, rows)
+            return "unchanged", latest[0]
         db.execute("DELETE FROM reporting.ledger")
         with db.cursor().copy(
             'COPY reporting.ledger ("OrderID","Month","Region","Channel","SalesUSD","CostUSD") FROM STDIN'
@@ -45,13 +69,14 @@ def publish():
             'SELECT count(*),sum("SalesUSD")*100,sum("CostUSD")*100 FROM reporting.ledger'
         ).fetchone()
         store.reconcile(rows, actual)
+        verify_ledger(db, rows)
         db.execute(
             """INSERT INTO reporting.publication(slot,run_id,digest) VALUES(1,%s,%s)
                       ON CONFLICT(slot) DO UPDATE SET run_id=excluded.run_id,
                       digest=excluded.digest,published_at=now()""",
             latest,
         )
-    return "published"
+    return "published", latest[0]
 
 
 def watch(seconds, cycles=None):
