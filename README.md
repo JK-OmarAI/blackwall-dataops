@@ -104,3 +104,14 @@ Use a new destination. The script creates a region pivot with a channel filter a
 To edit the [source project](powerbi/DataOps.pbip), clone the complete repository, open the PBIP file and choose **Refresh now**. [Build script](scripts/build_powerbi.py) reads only the bundled synthetic Ledger. Run `python scripts/build_powerbi.py` with Desktop closed, reopen the PBIP, refresh and save a new PBIX separately. The import contains a portable embedded copy. No workbook path, account, gateway or paid service is needed for local use. Refresh reloads the embedded snapshot. It does not watch Excel or the web application.
 
  [Security, API and verification](docs/verification.md) · [OFL fonts](web/fonts). BLACKWALL v1.1.0 · JK.
+
+## Relay health
+
+[Reporting architecture](docs/visual-architecture/relay.svg) · [Recovery tests](docs/live.md#relay-observability). Share the same DATA_DIR between the local API and one relay. The authenticated dashboard distinguishes verification time from publication time, shows pending batches, and warns about a missing, stale or unavailable connection. Excel remains available during a relay outage. This is a local monitor without external notifications.
+
+<picture>
+  <source media="(max-width: 950px)" srcset="docs/visual-architecture/relay-mobile.png">
+  <img src="docs/visual-architecture/relay.png" alt="Reporting relay">
+</picture>
+
+[Container and Windows recovery results](docs/live.md#release-regression) include a synthetic 15-second watch test. A fresh Windows sign-in remains pending.

@@ -87,6 +87,13 @@ def test_replication(tmp_path, monkeypatch):
                 ingest(880, 2)
         running.result()
     assert totals() == (1, 880)
+    # Same row count and totals can conceal dimensional drift on replay.
+    with psycopg.connect() as db:
+        db.execute("DELETE FROM reporting.ledger")
+        db.execute("INSERT INTO reporting.ledger VALUES('X','2026-01','West','Direct',880,120)")
+    with pytest.raises(ArithmeticError):
+        live.publish()
+    assert json.loads((tmp_path / "relay-health.json").read_bytes())["state"] == "error"
     with store.db(True) as db:
         db.execute("UPDATE runs SET digest='unexpected' WHERE id=3")
     with pytest.raises(ValueError):

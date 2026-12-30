@@ -122,6 +122,7 @@ def configure(profile):
 
 
 def run(profile, cycles=None):
+    import monitor
     from live import publish
 
     stop = profile / "stop.requested"
@@ -130,13 +131,22 @@ def run(profile, cycles=None):
             return
         previous = None
         while not stop.exists():
+            configured = False
+            ready = False
             try:
                 binaries, cluster = configure(profile)
+                configured = True
                 database(binaries, cluster, 58216, profile / "postgres.log")
                 if stop.exists():
                     break
+                ready = True
                 state = publish()
             except Exception as e:
+                if configured and not ready and os.getenv("DATA_DIR"):
+                    try:
+                        monitor.record("unavailable")
+                    except OSError:
+                        pass
                 state = "retry-" + type(e).__name__
             if state != previous:
                 logging.info("%s", state)
