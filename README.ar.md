@@ -90,6 +90,9 @@ python scripts/native_excel.py sales-1.xlsx sales-native.xlsx
 
 [خريطة التقارير](docs/visual-architecture/relay.svg) · [اختبار الاستعادة](docs/live.md#relay-observability). استخدم مجلد DATA_DIR نفسه للتطبيق ووسيط واحد. تعرض اللوحة آخر تحقق ناجح وآخر نشر بالتوقيت المحلي. تظهر تحذيرات للاتصال المتعطل والدفعة المعلقة والسجل المتقادم بعد 60 ثانية. غياب السجل لا يثبت تعطل PostgreSQL. ملف Excel السليم يظل متاحًا. التحقق من الوسيط لا يثبت حداثة بيانات المصدر أو وقت تحديث Power BI.
 
-![وسيط التقارير](docs/visual-architecture/relay.png)
+<picture>
+  <source media="(max-width: 950px)" srcset="docs/visual-architecture/relay-mobile.png">
+  <img src="docs/visual-architecture/relay.png" alt="وسيط التقارير">
+</picture>
 
 [نتائج اختبار الحاوية والتعافي](docs/live.md#release-regression) تشمل تشغيل الوسيط كل 15 ثانية ببيانات اصطناعية. يبقى اختبار تسجيل الدخول الفعلي إلى Windows مؤجلًا حتى أول موعد آمن.

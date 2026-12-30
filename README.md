@@ -109,6 +109,9 @@ To edit the [source project](powerbi/DataOps.pbip), clone the complete repositor
 
 [Reporting architecture](docs/visual-architecture/relay.svg) · [Recovery tests](docs/live.md#relay-observability). Share the same DATA_DIR between the local API and one relay. The authenticated dashboard distinguishes verification time from publication time, shows pending batches, and warns about a missing, stale or unavailable connection. Excel remains available during a relay outage. This is a local monitor without external notifications.
 
-![Reporting relay](docs/visual-architecture/relay.png)
+<picture>
+  <source media="(max-width: 950px)" srcset="docs/visual-architecture/relay-mobile.png">
+  <img src="docs/visual-architecture/relay.png" alt="Reporting relay">
+</picture>
 
 [Container and Windows recovery results](docs/live.md#release-regression) include a synthetic 15-second watch test. A fresh Windows sign-in remains pending.
